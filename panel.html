@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n="meta.panel.title">Dashboard - Calm DNS</title>
+  <script src="js/prefs.js"></script>
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/sea.css">
+  <link rel="stylesheet" href="css/panel.css">
+  <link rel="stylesheet" href="css/demo.css">
+</head>
+<body>
+
+  <!-- The sea: moving water behind the page -->
+  <div class="water" aria-hidden="true"><i class="moon"></i><div class="sea"><svg viewBox="0 0 1200 90" preserveAspectRatio="none"><path d="M0 40Q75 0 150 40T300 40T450 40T600 40T750 40T900 40T1050 40T1200 40V90H0Z"/></svg><svg viewBox="0 0 1200 90" preserveAspectRatio="none"><path d="M0 40Q75 0 150 40T300 40T450 40T600 40T750 40T900 40T1050 40T1200 40V90H0Z"/></svg><svg viewBox="0 0 1200 90" preserveAspectRatio="none"><path d="M0 40Q75 0 150 40T300 40T450 40T600 40T750 40T900 40T1050 40T1200 40V90H0Z"/></svg></div></div>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="panel.html" class="logo">
+        <svg class="logo-mark" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <path class="logo-wave" d="M5.6 10c2.1-2.1 4.3-2.1 6.4 0s4.3 2.1 6.4 0M5.6 14.6c2.1-2.1 4.3-2.1 6.4 0s4.3 2.1 6.4 0" />
+        </svg>
+        Calm<span>DNS</span>
+      </a>
+      <div class="nav-actions">
+        <div class="prefs" data-prefs></div>
+        <!-- Selected profile; click to open profile selection (filled in by js/panel.js) -->
+        <a href="profiles.html" class="profile-link" id="profile-link" hidden>
+          <span class="profile-initial" id="profile-initial" aria-hidden="true"></span>
+          <span class="profile-current" id="profile-current"></span>
+        </a>
+        <button type="button" class="btn btn-ghost btn-sm" id="logout" data-i18n-attr="aria-label:login.out;title:login.out" aria-label="Sign out">
+          <svg class="logout-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H6v16h8M10 12h10M16 8l4 4-4 4"/></svg>
+          <span data-i18n="login.out">Sign out</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container panel" id="panel" hidden>
+    <div class="panel-head">
+      <svg class="panel-buoy" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M5.6 10c2.1-2.1 4.3-2.1 6.4 0s4.3 2.1 6.4 0M5.6 14.6c2.1-2.1 4.3-2.1 6.4 0s4.3 2.1 6.4 0"/></svg>
+      <div>
+      <span class="kicker" id="panel-kicker" data-i18n="panel.kicker">Dashboard</span>
+      <h1 id="greeting"><span data-i18n="panel.hello">Hi,</span> <span id="user-name"></span></h1>
+      </div>
+    </div>
+
+    <!-- Not shown again after closing (panel.js) -->
+    <div class="notice" id="malware-notice" role="note" hidden>
+      <svg class="notice-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+      <p data-i18n="panel.notice.malware">Just so you know: when we say malware protection, we mean we protect you from sites that may contain viruses or that you could download viruses from. We don't remove viruses from your computer or phone.</p>
+      <button type="button" class="notice-close" id="malware-notice-close" data-i18n-attr="aria-label:panel.notice.close" aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <span class="stat-num" id="stat-total">–</span>
+        <span class="stat-label" data-i18n="panel.total">Total DNS queries</span>
+        <span class="stat-period" data-i18n="panel.period">Today</span>
+      </div>
+      <!-- A small tank: its water shows how much was blocked today -->
+      <div class="stat stat-tank" id="stat-tank">
+        <div class="tank" aria-hidden="true"><svg viewBox="0 0 1200 90" preserveAspectRatio="none"><path d="M0 40Q75 0 150 40T300 40T450 40T600 40T750 40T900 40T1050 40T1200 40V90H0Z"/></svg></div>
+        <span class="stat-num accent" id="stat-blocked">–</span>
+        <span class="stat-label"><span data-i18n="panel.blocked">Blocked queries</span> <span id="stat-rate"></span></span>
+        <span class="stat-period" data-i18n="panel.period">Today</span>
+      </div>
+    </div>
+
+    <p class="panel-error" id="panel-error" hidden></p>
+
+    <p class="panel-viewonly" id="panel-viewonly" data-i18n="panel.viewonly" hidden>You can view this profile. Only the admin can change it.</p>
+
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-tab="setup"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M5.600 18.400l2.100-2.100M16.300 7.700l2.100-2.100"/></svg><span data-i18n="panel.tab.setup">Setup</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="services"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.500" height="6.500" rx="1.800"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.800"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.800"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.800"/></svg><span data-i18n="panel.tab.services">Services</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="activity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span data-i18n="panel.tab.activity">Activity</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg><span data-i18n="panel.tab.stats">Statistics</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="security"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 5.700v5.300c0 4.500 3 8.200 7 9.900 4-1.700 7-5.400 7-9.900V5.700L12 3Z"/><path d="m9 12 2.200 2.200 4-4.300"/></svg><span data-i18n="panel.tab.security">Security</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="family"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.500" r="3.300"/><path d="M3 20c0-3.400 2.700-5.600 6-5.600s6 2.200 6 5.600"/><circle cx="17.200" cy="10.500" r="2.200"/><path d="M17 15.300c2.400 0 4 1.700 4 4.200"/></svg><span data-i18n="panel.tab.family">Family</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="focus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4"/><path d="M12 12h.01"/></svg><span data-i18n="panel.tab.focus">Focus mode</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="advanced"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span data-i18n="panel.tab.advanced">Advanced</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="help"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.600 2.600 0 1 1 3.700 2.400c-.8.400-1.200 1-1.200 1.900M12 17h.01"/></svg><span data-i18n="panel.tab.help">Help</span></button>
+    </div>
+
+    <section class="card tab-panel" id="tab-setup" role="tabpanel">
+      <p class="setup-status" id="setup-status" aria-live="polite"></p>
+      <h2 data-i18n="setup.title">Your DNS address</h2>
+      <p class="panel-note" id="setup-plain" data-i18n="connect.plain" hidden></p>
+      <!-- The IP address always works at home. The others need a domain. -->
+      <dl class="dns-addresses">
+        <div class="dns-address">
+          <dt>IP</dt>
+          <dd><code data-dns="ip"></code></dd>
+          <button type="button" class="btn btn-ghost btn-sm copy-btn allow-view" data-copy="ip" data-i18n="setup.copy">Copy</button>
+        </div>
+        <div class="dns-address" data-encrypted hidden>
+          <dt>Domain</dt>
+          <dd><code data-dns="domain"></code></dd>
+          <button type="button" class="btn btn-ghost btn-sm copy-btn allow-view" data-copy="domain" data-i18n="setup.copy">Copy</button>
+        </div>
+        <div class="dns-address" data-encrypted hidden>
+          <dt>DoH</dt>
+          <dd><code data-dns="doh"></code></dd>
+          <button type="button" class="btn btn-ghost btn-sm copy-btn allow-view" data-copy="doh" data-i18n="setup.copy">Copy</button>
+        </div>
+        <div class="dns-address" data-encrypted hidden>
+          <dt>DoT</dt>
+          <dd><code data-dns="dot"></code></dd>
+          <button type="button" class="btn btn-ghost btn-sm copy-btn allow-view" data-copy="dot" data-i18n="setup.copy">Copy</button>
+        </div>
+      </dl>
+
+      <div class="own-privacy" id="own-privacy" hidden>
+        <p class="panel-note" id="own-privacy-text" data-i18n="privacy.own">🔒 This profile is private: the admin can't open it in Calm DNS. Change your password if someone else chose it.</p>
+        <button type="button" class="btn btn-ghost btn-sm" id="own-pin" data-i18n="pin.own">Change my password</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="own-privacy-off" data-i18n="privacy.off">Let the admin open it</button>
+      </div>
+
+      <div class="chips setup-devices" role="group" data-i18n-attr="aria-label:setup.choose" aria-label="Choose your device">
+        <button type="button" class="chip allow-view" data-device="ios" aria-pressed="true">iPhone / iPad</button>
+        <button type="button" class="chip allow-view" data-device="mac" aria-pressed="false">Mac</button>
+        <button type="button" class="chip allow-view" data-device="windows" aria-pressed="false">Windows</button>
+        <button type="button" class="chip allow-view" data-device="android" aria-pressed="false">Android</button>
+        <button type="button" class="chip allow-view" data-device="linux" aria-pressed="false">Linux</button>
+        <button type="button" class="chip allow-view" data-device="playstation" aria-pressed="false">PlayStation</button>
+        <button type="button" class="chip allow-view" data-device="xbox" aria-pressed="false">Xbox</button>
+        <button type="button" class="chip allow-view" data-device="openwrt" aria-pressed="false">OpenWrt</button>
+        <button type="button" class="chip allow-view" data-device="tplink" aria-pressed="false">TP-Link</button>
+        <button type="button" class="chip allow-view" data-device="router" aria-pressed="false" data-i18n="how.other">Other router</button>
+      </div>
+
+      <div class="setup-guide" id="device-guide"></div>
+
+      <div class="setup-guide" data-guide="ios">
+        <ol class="setup-steps">
+          <li data-i18n-html="setup.ios.1">Tap <strong>Download profile</strong></li>
+          <li data-i18n-html="setup.ios.2">Open <strong>Settings → Profile Downloaded → Install</strong></li>
+          <li data-i18n-html="setup.ios.3">Done. You can check it in <strong>Settings → General → VPN &amp; Device Management → DNS</strong></li>
+        </ol>
+        <a class="btn btn-primary" href="/api/setup/apple.mobileconfig" download data-i18n="setup.download">Download profile</a>
+      </div>
+
+      <div class="setup-guide" data-guide="mac" hidden>
+        <ol class="setup-steps">
+          <li data-i18n-html="setup.mac.1">Click <strong>Download profile</strong></li>
+          <li data-i18n-html="setup.mac.2">Open <strong>System Settings → Privacy &amp; Security → Profiles</strong>, double-click the profile and click <strong>Install</strong></li>
+          <li data-i18n="setup.mac.3">Done</li>
+        </ol>
+        <a class="btn btn-primary" href="/api/setup/apple.mobileconfig" download data-i18n="setup.download">Download profile</a>
+      </div>
+
+      <div class="setup-guide" data-guide="windows" hidden>
+        <ol class="setup-steps">
+          <li data-i18n-html="setup.win.1">Open <strong>Settings → Network &amp; internet → Wi-Fi</strong> (or Ethernet) → <strong>Hardware properties</strong></li>
+          <li data-i18n-html="setup.win.2">Next to <strong>DNS server assignment</strong>, click <strong>Edit</strong> → <strong>Manual</strong> → turn on <strong>IPv4</strong></li>
+          <li data-i18n-html="setup.win.3">Preferred DNS: <code data-dns="ip"></code>, DNS over HTTPS: <strong>On (manual template)</strong>, template: your <strong>DoH address</strong> above</li>
+          <li data-i18n="setup.win.4">Save</li>
+        </ol>
+        <p class="panel-note" data-i18n="setup.win.note">Windows 10 doesn't have this setting. Use your browser's DNS over HTTPS setting with your DoH address instead.</p>
+      </div>
+
+      <div class="setup-guide" data-guide="android" hidden>
+        <ol class="setup-steps">
+          <li data-i18n-html="setup.android.1">Open <strong>Settings → Network &amp; internet → Private DNS</strong></li>
+          <li data-i18n-html="setup.android.2">Choose <strong>Private DNS provider hostname</strong> and paste your <strong>DoT address</strong></li>
+          <li data-i18n="setup.android.3">Save</li>
+        </ol>
+      </div>
+
+      <div id="home-tools" hidden>
+        <details class="fold" id="fold-devices">
+        <summary><h2 data-i18n="devices.title">Devices at home</h2></summary>
+        <p class="panel-note" data-i18n="devices.note">Choose which profile each device uses. Devices you don't change use your own profile. Give the device a fixed IP address in your router, otherwise it can switch profile when its address changes.</p>
+        <div class="link-guide">
+          <p><b data-i18n="link.title">How linking a device works</b></p>
+          <p data-i18n="link.why">We recognize a device by its IP address. A profile's rules only work if the device uses Calm DNS as its DNS server.</p>
+          <ol>
+            <li data-i18n-html="link.1">On the device, open the Wi-Fi settings and set the <strong>DNS server</strong> to <code data-dns="ip"></code>.</li>
+            <li data-i18n-html="link.2">In the same settings, find the <strong>device's own IP address</strong>. It often looks like 192.168.1.25.</li>
+            <li data-i18n="link.3">Enter that IP address below and choose a profile.</li>
+          </ol>
+        </div>
+        <ul class="device-list" id="device-list"></ul>
+        <form class="custom-form" id="device-form" novalidate>
+          <input class="service-search" id="device-ip" type="text" inputmode="decimal" autocomplete="off" placeholder="192.168.1.25" data-i18n-attr="aria-label:devices.ip" aria-label="Device IP address">
+          <select class="service-search" id="device-profile" data-i18n-attr="aria-label:profiles.name" aria-label="Profile"></select>
+          <button type="submit" class="btn btn-primary btn-sm" data-i18n="custom.add">Add</button>
+        </form>
+        <p class="save-state" id="device-state" aria-live="polite"></p>
+        </details>
+        <details class="fold" id="fold-connection">
+        <summary><h2 data-i18n="conn.title">Final check</h2></summary>
+        <div data-connection></div>
+        </details>
+        <details class="fold" id="maintenance">
+        <summary><h2 data-i18n="update.title">Maintenance</h2></summary>
+        <p class="panel-note" data-i18n="update.text">Keep blocklists, AdGuard Home and your certificate up to date.</p>
+        <div class="update-part">
+          <h3 data-i18n="update.lists.title">Blocklists</h3>
+          <p class="panel-note" id="update-lists"></p>
+          <button type="button" class="btn btn-ghost btn-sm" id="update-now" data-i18n="update.now">Update blocklists</button>
+          <p class="save-state" id="update-state" aria-live="polite"></p>
+        </div>
+        <div class="update-part">
+          <h3>AdGuard Home</h3>
+          <p class="panel-note" id="update-adguard" aria-live="polite"></p>
+          <p class="plain-command" id="update-command" hidden><code>sudo python3 adguard_update.py --install</code></p>
+          <div class="update-bar" id="update-bar" hidden><i></i></div>
+          <button type="button" class="btn btn-primary btn-sm" id="update-adguard-now" data-i18n="update.adguard.now" hidden>Update AdGuard Home</button>
+          <p class="save-state" id="update-adguard-state" aria-live="polite"></p>
+        </div>
+        <div class="update-part" id="cert">
+          <h3 data-i18n="cert.title">Certificate</h3>
+          <p class="panel-note" id="cert-info" aria-live="polite"></p>
+          <form id="cert-form" novalidate hidden>
+            <label class="setting">
+              <span class="setting-text"><span class="setting-title" data-i18n="cert.auto">Renew automatically</span><span class="panel-note" data-i18n="cert.auto.note">About 30 days before it expires, while Calm DNS is running.</span></span>
+              <input type="checkbox" class="switch" id="cert-auto">
+            </label>
+            <label for="cert-token" data-i18n="cert.token">Cloudflare API token</label>
+            <input class="service-search" id="cert-token" type="password" maxlength="200" autocomplete="off">
+            <p class="panel-note" data-i18n="cert.token.note">In Cloudflare: My Profile → API Tokens → “Edit zone DNS”, only for your domain. The token stays on this computer and isn't shown again.</p>
+            <button type="submit" class="btn btn-ghost btn-sm" data-i18n="cert.save">Save</button>
+            <button type="button" class="btn btn-primary btn-sm" id="cert-now" data-i18n="cert.now">Renew now</button>
+          </form>
+          <p class="save-state" id="cert-state" aria-live="polite"></p>
+        </div>
+        </details>
+        <p class="fold-links"><a href="admin.html" class="btn btn-ghost btn-sm" data-i18n="admin.link">Admin: all accounts</a> <a href="index.html#domain" class="btn btn-ghost btn-sm" data-i18n="domain.link">Domain and encrypted DNS</a></p>
+      </div>
+    </section>
+
+    <section class="card tab-panel" id="tab-services" role="tabpanel" hidden>
+      <!-- Main profile only: suggests creating a profile for separate rules (shown by js/panel.js) -->
+      <div class="profile-hint" data-main-hint hidden>
+        <p data-i18n="hint.profiles">ℹ️ These settings apply to your own devices. Want different rules for your child or for work? Create a profile and set it up there.</p>
+        <a href="profiles.html" class="btn btn-ghost btn-sm" data-i18n="hint.profiles.link">Create a profile →</a>
+      </div>
+      <div class="services-head">
+        <div>
+          <h2 data-i18n="panel.services.title">Block services</h2>
+          <p class="panel-note" data-i18n="panel.services.note">Apps you block won't open on any of your devices.</p>
+        </div>
+        <input class="service-search" id="service-search" type="search" data-i18n-attr="placeholder:panel.services.search;aria-label:panel.services.search" placeholder="Search services" aria-label="Search services">
+      </div>
+      <div class="chips" id="service-groups"></div>
+      <!-- When a category is selected: block / unblock all of its services with one button -->
+      <div class="focus-actions" id="group-actions" hidden>
+        <button type="button" class="btn btn-primary btn-sm" id="group-block"></button>
+      </div>
+      <ul class="service-list" id="service-list"></ul>
+      <p class="save-state" id="save-state" aria-live="polite"></p>
+
+      <!-- The profile's own sites: block list and allow list -->
+      <details class="custom-blocks fold" data-custom="block">
+        <summary class="custom-head">
+          <h3 data-i18n="custom.title">Custom sites</h3>
+          <span class="panel-note" data-custom-count></span>
+        </summary>
+        <p class="panel-note" data-custom-note></p>
+        <form class="custom-form" novalidate>
+          <input class="service-search" type="text" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="example.com" data-i18n-attr="aria-label:custom.title" aria-label="Custom sites">
+          <button type="submit" class="btn btn-primary btn-sm" data-i18n="custom.add">Add</button>
+        </form>
+        <ul class="custom-list"></ul>
+        <p class="save-state" aria-live="polite"></p>
+      </details>
+
+      <details class="custom-blocks fold" data-custom="tld">
+        <summary class="custom-head">
+          <h3 data-i18n="tld.title">Domain endings</h3>
+          <span class="panel-note" data-custom-count></span>
+        </summary>
+        <p class="panel-note" data-custom-note></p>
+        <form class="custom-form" novalidate>
+          <input class="service-search" type="text" autocapitalize="off" spellcheck="false" maxlength="64" placeholder=".xyz" data-i18n-attr="aria-label:tld.title" aria-label="Domain endings">
+          <button type="submit" class="btn btn-primary btn-sm" data-i18n="custom.add">Add</button>
+        </form>
+        <ul class="custom-list"></ul>
+        <p class="save-state" aria-live="polite"></p>
+      </details>
+
+      <details class="custom-blocks fold" data-custom="allow">
+        <summary class="custom-head">
+          <h3 data-i18n="allow.title">Always allow</h3>
+          <span class="panel-note" data-custom-count></span>
+        </summary>
+        <p class="panel-note" data-custom-note></p>
+        <form class="custom-form" novalidate>
+          <input class="service-search" type="text" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="example.com" data-i18n-attr="aria-label:allow.title" aria-label="Always allow">
+          <button type="submit" class="btn btn-primary btn-sm" data-i18n="custom.add">Add</button>
+        </form>
+        <ul class="custom-list"></ul>
+        <p class="save-state" aria-live="polite"></p>
+        <!-- Only these sites: when on, everything outside the list is blocked (backend: ALLOW_ONLY_TAG) -->
+        <label class="setting">
+          <span class="setting-text">
+            <span class="setting-title" data-i18n="allowonly.title">🔒 Allow only these sites</span>
+            <span class="panel-note" data-i18n="allowonly.note">Everything else is blocked on this profile's devices, apps included. Some sites need extra addresses to work (for example YouTube also uses googlevideo.com and ytimg.com).</span>
+          </span>
+          <input type="checkbox" class="switch" id="allow-only">
+        </label>
+        <p class="save-state settings-state" aria-live="polite"></p>
+      </details>
+    </section>
+
+    <!-- Recent and blocked sites share one tab, switched with the buttons above -->
+    <section class="card tab-panel" id="tab-activity" role="tabpanel" hidden>
+      <h2 data-i18n="panel.activity.title">Recent activity</h2>
+      <p class="panel-note" data-i18n="panel.logs.note">You can choose how long records are kept in Settings, under Privacy.</p>
+      <div class="chips" id="activity-filter" role="group" data-i18n-attr="aria-label:panel.activity.title" aria-label="Recent activity">
+        <button type="button" class="chip allow-view" data-list="recent" aria-pressed="true" data-i18n="panel.activity.all">All sites</button>
+        <button type="button" class="chip allow-view" data-list="blocked" aria-pressed="false" data-i18n="panel.activity.blocked">Blocked only</button>
+      </div>
+      <ul class="site-list" id="recent-list"></ul>
+      <ul class="site-list" id="blocked-list" hidden></ul>
+      <p><button type="button" class="btn btn-ghost btn-sm allow-view" id="log-download" data-i18n="logs.download">Download DNS records (CSV)</button></p>
+    </section>
+
+    <section class="card tab-panel" id="tab-stats" role="tabpanel" hidden>
+      <div class="stats-head">
+        <h2 data-i18n="stats.title">Last 24 hours</h2>
+        <button type="button" class="btn btn-ghost btn-sm allow-view" id="stats-refresh" data-i18n="stats.refresh">Refresh</button>
+      </div>
+      <p class="panel-note" id="stats-note"></p>
+      <p class="panel-note" id="stats-updated"></p>
+      <div class="stats-cards" id="stats-cards"></div>
+      <div class="stats-chart" id="stats-chart" role="img" data-i18n-attr="aria-label:stats.chart" aria-label="Queries per hour"></div>
+      <p class="stats-legend">
+        <span class="legend-allowed" data-i18n="stats.allowed">Allowed</span>
+        <span class="legend-blocked" data-i18n="stats.blockedlabel">Blocked</span>
+      </p>
+      <div class="stats-tops">
+        <div>
+          <h3 data-i18n="stats.why">Why it was blocked</h3>
+          <ol class="stats-top" id="stats-reasons"></ol>
+        </div>
+        <div>
+          <h3 data-i18n="stats.devices">Devices</h3>
+          <ol class="stats-top" id="stats-devices"></ol>
+        </div>
+        <div>
+          <h3 data-i18n="stats.top.queried">Most visited</h3>
+          <ol class="stats-top" id="stats-top-queried"></ol>
+        </div>
+        <div>
+          <h3 data-i18n="stats.top.blocked">Most blocked</h3>
+          <ol class="stats-top" id="stats-top-blocked"></ol>
+        </div>
+        <div id="stats-servers-box" hidden>
+          <h3 data-i18n="stats.servers">DNS servers</h3>
+          <ol class="stats-top" id="stats-servers"></ol>
+        </div>
+      </div>
+      <p><button type="button" class="btn btn-ghost btn-sm btn-danger" id="stats-reset" data-i18n="stats.reset">🗑 Delete statistics</button> <button type="button" class="btn btn-ghost btn-sm btn-danger" id="stats-reset-all" data-i18n="stats.resetall" hidden>🗑 Delete for everyone and AdGuard Home</button></p>
+      <p class="save-state" id="stats-state" aria-live="polite"></p>
+    </section>
+
+    <section class="card tab-panel" id="tab-security" role="tabpanel" hidden>
+      <!-- Main profile only: suggests creating a profile for separate rules (shown by js/panel.js) -->
+      <div class="profile-hint" data-main-hint hidden>
+        <p data-i18n="hint.profiles">ℹ️ These settings apply to your own devices. Want different rules for your child or for work? Create a profile and set it up there.</p>
+        <a href="profiles.html" class="btn btn-ghost btn-sm" data-i18n="hint.profiles.link">Create a profile →</a>
+      </div>
+      <h2 data-i18n="settings.protection">Protection</h2>
+      <label class="setting">
+        <span class="setting-text">
+          <span class="setting-title" data-i18n="settings.enabled">Protection on</span>
+          <span class="panel-note" data-i18n="settings.enabled.note">When off, ads, trackers and dangerous sites aren't blocked on this profile's devices. Your internet keeps working. Apps you blocked and Focus mode stay in place.</span>
+        </span>
+        <input type="checkbox" class="switch" id="protection-enabled">
+      </label>
+      <label class="setting">
+        <span class="setting-text">
+          <span class="setting-title" data-i18n="settings.safebrowsing">Extra security check</span>
+          <span class="panel-note" data-i18n="settings.safebrowsing.note">Sites you open are checked once more against a constantly updated database of dangerous sites, so newly appearing infected and fake sites are caught too. There may be a slight delay the first time you visit a site. Recommended.</span>
+        </span>
+        <input type="checkbox" class="switch" id="safebrowsing-enabled">
+      </label>
+      <label class="setting">
+        <span class="setting-text">
+          <span class="setting-title" data-i18n="settings.bypass">Block VPN, DNS &amp; proxy</span>
+          <span class="panel-note" data-i18n="settings.bypass.note">Stops apps and browsers from getting around your protection with a VPN, proxy or another DNS service. Work VPNs may stop working too.</span>
+        </span>
+        <input type="checkbox" class="switch" id="bypass-blocked">
+      </label>
+      <label class="setting">
+        <span class="setting-text">
+          <span class="setting-title" data-i18n="settings.rebinding">DNS rebinding protection</span>
+          <span class="panel-note" data-i18n="settings.rebinding.note">Stops websites from reaching devices in your home network, like your router or cameras. A few apps that use local addresses (for example some smart home devices) may stop working.</span>
+        </span>
+        <input type="checkbox" class="switch" id="rebinding-blocked">
+      </label>
+      <label class="setting">
+        <span class="setting-text">
+          <span class="setting-title" data-i18n="settings.tlds">Block risky domain endings</span>
+          <span class="panel-note" data-i18n="settings.tlds.note">Blocks all sites ending in .zip, .mov, .xyz, .top, .click and other endings that scammers use a lot. A few real sites use them too.</span>
+        </span>
+        <input type="checkbox" class="switch" id="risky-tlds-blocked">
+      </label>
+      <label class="setting">
+        <span class="setting-text">
+          <span class="setting-title" data-i18n="settings.idn">Block look-alike addresses</span>
+          <span class="panel-note" data-i18n="settings.idn.note">Blocks addresses written with special or non-Latin letters, like аpple.com with a Cyrillic “а”, a common trick of fake sites. Sites with letters like ü, é or ç in their address are blocked too.</span>
+        </span>
+        <input type="checkbox" class="switch" id="idn-blocked">
+      </label>
+      <label class="setting">
+        <span class="setting-text">
+          <span class="setting-title" data-i18n="settings.shortener">Block link shorteners</span>
+          <span class="panel-note" data-i18n="settings.shortener.note">Blocks bit.ly, tinyurl and similar services that hide where a link really goes, a common trick in scam messages. Some harmless short links will stop opening too.</span>
+        </span>
+        <input type="checkbox" class="switch" id="shortener-blocked">
+      </label>
+
+      <p class="save-state settings-state" aria-live="polite"></p>
+    </section>
+
+    <section class="card tab-panel" id="tab-family" role="tabpanel" hidden>
+      <!-- Main profile only: suggests creating a profile for separate rules (shown by js/panel.js) -->
+      <div class="profile-hint" data-main-hint hidden>
+        <p data-i18n="hint.profiles">ℹ️ These settings apply to your own devices. Want different rules for your child or for work? Create a profile and set it up there.</p>
+        <a href="profiles.html" class="btn btn-ghost btn-sm" data-i18n="hint.profiles.link">Create a profile →</a>
+      </div>
+      <h2 data-i18n="settings.family">Family protection</h2>
+      <label class="setting">
+        <span class="setting-text">
+          <span class="setting-title" data-i18n="settings.parental">Block adult content sites</span>
+        </span>
+        <input type="checkbox" class="switch" id="parental-enabled">
+      </label>
+      <label class="setting">
+        <span class="setting-text">
+          <span class="setting-title" data-i18n="settings.gambling">Block gambling sites</span>
+          <span class="panel-note" data-i18n="settings.gambling.note">Blocks betting, casino, poker and lottery sites.</span>
+        </span>
+        <input type="checkbox" class="switch" id="gambling-blocked">
+      </label>
+      <label class="setting">
+        <span class="setting-text">
+          <span class="setting-title" data-i18n="settings.piracy">Block piracy sites</span>
+          <span class="panel-note" data-i18n="settings.piracy.note">Blocks sites with illegal copies of movies, series, music and software. These sites often spread viruses and scams too.</span>
+        </span>
+        <input type="checkbox" class="switch" id="piracy-blocked">
+      </label>
+      <div class="setting setting-group">
+        <span class="setting-text">
+          <span class="setting-title" data-i18n="settings.safesearch">Safe search</span>
+          <span class="panel-note" data-i18n="settings.safesearch.note">We don't look at what you search for. When you visit the search engines you select, we redirect you to their own safe search version, so no adult content appears in search results.</span>
+        </span>
+        <ul class="engine-list" id="safe-search-engines"></ul>
+      </div>
+
+      <!-- Main profile only: turn off all internet for child and work profiles (filled in by js/panel.js) -->
+      <div id="kids-internet" hidden>
+        <h2 data-i18n="settings.kids">Profiles' internet</h2>
+        <p class="panel-note" data-i18n="settings.kids.note">Turn off all internet on a child or work profile's devices. No websites or apps will load until you turn it back on.</p>
+        <div id="kids-internet-list"></div>
+      </div>
+
+      <p class="save-state settings-state" aria-live="polite"></p>
+    </section>
+
+    <section class="card tab-panel" id="tab-advanced" role="tabpanel" hidden>
+      <!-- Main profile only: suggests creating a profile for separate rules (shown by js/panel.js) -->
+      <div class="profile-hint" data-main-hint hidden>
+        <p data-i18n="hint.profiles">ℹ️ These settings apply to your own devices. Want different rules for your child or for work? Create a profile and set it up there.</p>
+        <a href="profiles.html" class="btn btn-ghost btn-sm" data-i18n="hint.profiles.link">Create a profile →</a>
+      </div>
+      <!-- DNS rewrites: a domain resolves to the chosen IP or domain on this profile -->
+      <h2 data-i18n="rewrite.title">Custom DNS</h2>
+      <div class="custom-blocks" id="rewrites">
+        <div class="custom-head">
+          <h3 data-i18n="rewrite.subtitle">DNS rewrites</h3>
+          <span class="panel-note" id="rewrite-count"></span>
+        </div>
+        <p class="panel-note" data-i18n="rewrite.note">Send a site address to the IP address or site you choose, only on this profile's devices. Handy for a home server or NAS, like nas.home → 192.168.1.20.</p>
+        <form class="custom-form" id="rewrite-form" novalidate>
+          <input class="service-search" id="rewrite-domain" type="text" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="nas.home" data-i18n-attr="aria-label:rewrite.domain" aria-label="Site address">
+          <input class="service-search" id="rewrite-answer" type="text" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="192.168.1.20" data-i18n-attr="aria-label:rewrite.answer" aria-label="IP address or site">
+          <button type="submit" class="btn btn-primary btn-sm" data-i18n="custom.add">Add</button>
+        </form>
+        <ul class="custom-list" id="rewrite-list"></ul>
+        <p class="save-state" id="rewrite-state" aria-live="polite"></p>
+      </div>
+
+      <h2 data-i18n="settings.privacy">Privacy</h2>
+      <label class="setting">
+        <span class="setting-text">
+          <span class="setting-title" data-i18n="settings.logging">Turn off query logging</span>
+          <span class="panel-note" data-i18n="settings.logging.note">Sites you open aren't recorded or added to statistics. Earlier records are deleted when the time below runs out.</span>
+        </span>
+        <input type="checkbox" class="switch" id="logging-disabled">
+      </label>
+      <form class="setting setting-static" id="log-form" novalidate>
+        <span class="setting-text">
+          <label class="setting-title" for="log-period" data-i18n="logs.panel">Keep history and statistics for</label>
+          <span class="panel-note" data-i18n="logs.note">Applies to all profiles, in Calm DNS and in AdGuard Home. Older records are deleted automatically, which can take up to twice as long as the time you choose.</span>
+        </span>
+        <span class="log-fields">
+          <select class="service-search" id="log-period"></select>
+          <span class="log-custom" id="log-custom" hidden>
+            <input class="service-search" id="log-hours" type="number" inputmode="numeric" min="1" max="8760" step="1" data-i18n-attr="aria-label:logs.hours" aria-label="Hours">
+            <span data-i18n="logs.hours">Hours</span>
+            <button type="submit" class="btn btn-primary btn-sm" data-i18n="profiles.save">Save</button>
+          </span>
+        </span>
+      </form>
+      <p class="save-state settings-state" aria-live="polite"></p>
+    </section>
+
+    <!-- Focus mode: blocks services for a set time (can't be undone) or on a schedule (same hours every week) -->
+    <section class="card tab-panel" id="tab-focus" role="tabpanel" hidden>
+      <h2 data-i18n="focus.title">Addicted to social media?</h2>
+      <p class="focus-intro" data-i18n="focus.text">This tab is made for you. Block any app for a set time and it unblocks itself when the time is up.</p>
+
+      <div class="focus-active" id="focus-active" hidden>
+        <h3 data-i18n="focus.active">Blocked right now</h3>
+        <ul class="focus-list" id="focus-list"></ul>
+      </div>
+
+      <div class="schedule-box" id="schedule-box" hidden>
+        <div class="custom-head">
+          <h3 data-i18n="schedule.list">Your schedules</h3>
+          <span class="panel-note" id="schedule-count"></span>
+        </div>
+        <ul class="schedule-list" id="schedule-list"></ul>
+        <p class="save-state" id="schedule-list-state" aria-live="polite"></p>
+      </div>
+
+      <h3 class="focus-step" data-i18n="focus.mode">What do you want?</h3>
+      <div class="mode-cards" role="group" data-i18n-attr="aria-label:focus.mode" aria-label="What do you want?">
+        <button type="button" class="mode-card" data-mode="timer" aria-pressed="true">
+          <span class="mode-title" data-i18n="focus.mode.timer">⏱️ For a while</span>
+          <span class="panel-note" data-i18n="focus.mode.timer.note">Starts now and unblocks itself when the time is up.</span>
+        </button>
+        <button type="button" class="mode-card" data-mode="schedule" aria-pressed="false">
+          <span class="mode-title" data-i18n="focus.mode.schedule">🌙 On a schedule</span>
+          <span class="panel-note" data-i18n="focus.mode.schedule.note">Blocks apps at the same times every week, like bedtime.</span>
+        </button>
+      </div>
+
+      <div class="services-head focus-step">
+        <h3><span class="focus-num">1</span> <span data-i18n="focus.step.apps">Choose apps</span></h3>
+        <input class="service-search" id="focus-search" type="search" data-i18n-attr="placeholder:panel.services.search;aria-label:panel.services.search" placeholder="Search services" aria-label="Search services">
+      </div>
+      <ul class="service-list focus-services" id="focus-services"></ul>
+
+      <!-- For a set time -->
+      <div id="mode-timer">
+        <h3 class="focus-step"><span class="focus-num">2</span> <span data-i18n="focus.step.time">Choose a time</span></h3>
+        <div class="chips" id="focus-durations" role="group" data-i18n-attr="aria-label:focus.step.time" aria-label="Choose a time"></div>
+        <div class="focus-custom" id="focus-custom" hidden>
+          <label><input class="service-search" type="number" id="focus-days" min="0" max="30" value="0" inputmode="numeric"> <span data-i18n="focus.days">Days</span></label>
+          <label><input class="service-search" type="number" id="focus-hours" min="0" max="23" value="0" inputmode="numeric"> <span data-i18n="focus.hours">Hours</span></label>
+          <label><input class="service-search" type="number" id="focus-minutes" min="0" max="59" value="0" inputmode="numeric"> <span data-i18n="focus.minutes">Minutes</span></label>
+          <p class="panel-note" data-i18n="focus.max">Up to 30 days.</p>
+        </div>
+        <h3 class="focus-step"><span class="focus-num">3</span> <span data-i18n="schedule.step.lock">Can you turn it off?</span></h3>
+        <div class="chips" id="focus-lock" role="group" data-i18n-attr="aria-label:schedule.step.lock" aria-label="Can you turn it off?">
+          <button type="button" class="chip" data-locked="0" aria-pressed="false" data-i18n="schedule.lock.no">Yes, anytime</button>
+          <button type="button" class="chip" data-locked="1" aria-pressed="true" data-i18n="schedule.lock.yes">No, it's locked while it's on 🔒</button>
+        </div>
+        <p class="focus-intro" id="focus-warning" data-i18n="focus.warning">Remember: once you pick a time, you can't turn it off. It only unblocks when the time you chose runs out. So choose carefully… or stay addicted. 😉</p>
+        <div class="focus-actions">
+          <button type="button" class="btn btn-primary" id="focus-start" disabled data-i18n="focus.start">Block it</button>
+        </div>
+        <p class="save-state" id="focus-state" aria-live="polite"></p>
+      </div>
+
+      <!-- Scheduled: on the chosen days and hours, in the account's time zone -->
+      <div id="mode-schedule" hidden>
+        <!-- Allow only: services are open only during the chosen hours and blocked outside them -->
+        <h3 class="focus-step"><span class="focus-num">2</span> <span data-i18n="schedule.step.mode">What should happen?</span></h3>
+        <div class="chips" id="schedule-mode" role="group" data-i18n-attr="aria-label:schedule.step.mode" aria-label="What should happen?">
+          <button type="button" class="chip" data-allow="0" aria-pressed="true" data-i18n="schedule.mode.block">Block at these times</button>
+          <button type="button" class="chip" data-allow="1" aria-pressed="false" data-i18n="schedule.mode.allow">Allow only at these times</button>
+        </div>
+
+        <h3 class="focus-step"><span class="focus-num">3</span> <span data-i18n="schedule.step.days">Choose days</span></h3>
+        <div class="chips" id="schedule-presets"></div>
+        <div class="chips" id="schedule-days" role="group" data-i18n-attr="aria-label:schedule.step.days" aria-label="Choose days"></div>
+
+        <h3 class="focus-step"><span class="focus-num">4</span> <span data-i18n="schedule.step.time">Choose the time</span></h3>
+        <div class="focus-custom">
+          <label><span data-i18n="schedule.from">From</span> <input class="service-search schedule-time" type="time" id="schedule-start" value="22:00" required></label>
+          <label><span data-i18n="schedule.to">To</span> <input class="service-search schedule-time" type="time" id="schedule-end" value="07:00" required></label>
+          <p class="panel-note" data-i18n="schedule.overnight">If the end time is earlier than the start, it ends the next day. Same start and end: all day.</p>
+        </div>
+        <label class="schedule-tz">
+          <span data-i18n="schedule.tz">Time zone</span>
+          <select class="service-search" id="schedule-tz"></select>
+        </label>
+        <p class="panel-note" data-i18n="schedule.tz.note">Times follow this time zone, including summer and winter time.</p>
+
+        <h3 class="focus-step"><span class="focus-num">5</span> <span data-i18n="schedule.step.lock">Can you turn it off?</span></h3>
+        <div class="chips" id="schedule-lock" role="group" data-i18n-attr="aria-label:schedule.step.lock" aria-label="Can you turn it off?">
+          <button type="button" class="chip" data-locked="0" aria-pressed="true" data-i18n="schedule.lock.no">Yes, anytime</button>
+          <button type="button" class="chip" data-locked="1" aria-pressed="false" data-i18n="schedule.lock.yes">No, it's locked while it's on 🔒</button>
+        </div>
+
+        <div class="focus-actions">
+          <button type="button" class="btn btn-primary" id="schedule-add" disabled data-i18n="schedule.add">Add schedule</button>
+        </div>
+        <p class="save-state" id="schedule-state" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- Questions and answers (filled in by js/panel.js) -->
+    <section class="card tab-panel" id="tab-help" role="tabpanel" hidden>
+      <h2 data-i18n="faq.title">Questions and answers</h2>
+      <p class="panel-note" data-i18n="faq.note">Choose a question to see the answer.</p>
+      <div class="faq" id="faq"></div>
+    </section>
+
+    <!-- Lists that affect the whole home: below every tab, visible only to the admin -->
+    <section class="card shared-lists" id="shared-lists" hidden>
+      <div class="services-head">
+        <div>
+          <h2 data-i18n="lists.link">Shared blocklists</h2>
+          <p class="panel-note" data-i18n="lists.panel.text">These lists apply to every profile and device at home.</p>
+        </div>
+        <a href="index.html#lists" class="btn btn-ghost btn-sm" data-i18n="lists.panel.all">Browse all lists</a>
+      </div>
+      <ul class="device-list" id="shared-list"></ul>
+      <form class="custom-form" id="shared-form" novalidate>
+        <input class="service-search" id="shared-url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://" data-i18n-attr="aria-label:lists.url" aria-label="Blocklist URL">
+        <button type="submit" class="btn btn-primary btn-sm" id="shared-add" data-i18n="custom.add">Add</button>
+      </form>
+      <p class="save-state" id="shared-state" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <!-- Opens by itself when the certificate has expired, expires soon or couldn't be renewed -->
+  <dialog class="confirm-dialog" id="cert-dialog" aria-labelledby="cert-dialog-title">
+    <h2 id="cert-dialog-title" data-i18n="cert.problem.title">Your certificate needs attention</h2>
+    <p class="panel-note" id="cert-dialog-text"></p>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-ghost" id="cert-later" data-i18n="cert.later">Remind me tomorrow</button>
+      <button type="button" class="btn btn-primary" id="cert-renew" data-i18n="cert.now">Renew now</button>
+    </div>
+  </dialog>
+
+  <dialog class="confirm-dialog" id="focus-dialog" aria-labelledby="focus-dialog-title">
+    <form method="dialog" class="dialog-form">
+      <h2 id="focus-dialog-title"></h2>
+      <p class="panel-note" data-i18n="focus.confirm.note">You won't be able to undo this.</p>
+      <div class="dialog-actions">
+        <button type="submit" class="btn btn-ghost" value="cancel" data-i18n="account.cancel">Cancel</button>
+        <button type="submit" class="btn btn-primary" value="ok" data-i18n="focus.start">Block it</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="confirm-dialog" id="schedule-dialog" aria-labelledby="schedule-dialog-title">
+    <form method="dialog" class="dialog-form">
+      <h2 id="schedule-dialog-title" data-i18n="schedule.confirm">Lock this schedule?</h2>
+      <p class="panel-note" id="schedule-confirm-note" data-i18n="schedule.confirm.note">You won't be able to turn it off or delete it during its hours.</p>
+      <div class="dialog-actions">
+        <button type="submit" class="btn btn-ghost" value="cancel" data-i18n="account.cancel">Cancel</button>
+        <button type="submit" class="btn btn-primary" value="ok" data-i18n="schedule.add">Add schedule</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/demo-data.js"></script>
+  <script src="js/demo-api.js"></script>
+  <script src="js/sounds.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/password.js"></script>
+  <script src="js/guides.js"></script>
+  <script src="js/connection.js"></script>
+  <script src="js/panel.js"></script>
+  <script src="js/demo-ui.js"></script>
+</body>
+</html>

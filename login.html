@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n="login.meta">Sign in - Calm DNS</title>
+  <script src="js/prefs.js"></script>
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/sea.css">
+  <link rel="stylesheet" href="css/setup.css">
+  <link rel="stylesheet" href="css/demo.css">
+</head>
+<body class="oobe">
+  <!-- The sea: its level shows the progress -->
+  <div class="water" aria-hidden="true"><i class="moon"></i><div class="sea"><svg viewBox="0 0 1200 90" preserveAspectRatio="none"><path d="M0 40Q75 0 150 40T300 40T450 40T600 40T750 40T900 40T1050 40T1200 40V90H0Z"/></svg><svg viewBox="0 0 1200 90" preserveAspectRatio="none"><path d="M0 40Q75 0 150 40T300 40T450 40T600 40T750 40T900 40T1050 40T1200 40V90H0Z"/></svg><svg viewBox="0 0 1200 90" preserveAspectRatio="none"><path d="M0 40Q75 0 150 40T300 40T450 40T600 40T750 40T900 40T1050 40T1200 40V90H0Z"/></svg></div></div>
+  <main class="login">
+    <span class="logo">
+      <svg class="logo-mark" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" />
+        <path class="logo-wave" d="M5.6 10c2.1-2.1 4.3-2.1 6.4 0s4.3 2.1 6.4 0M5.6 14.6c2.1-2.1 4.3-2.1 6.4 0s4.3 2.1 6.4 0" />
+      </svg>
+      Calm<span>DNS</span>
+    </span>
+    <h1 data-i18n="login.title">Sign in</h1>
+    <form class="account" id="login" novalidate>
+      <label for="name" data-i18n="login.name">Name</label>
+      <input class="field" id="name" type="text" maxlength="40" autocomplete="username" autocapitalize="none" spellcheck="false" autofocus>
+      <label for="secret" data-i18n="login.secret">Password</label>
+      <input class="field" id="secret" type="password" maxlength="200" autocomplete="current-password">
+      <label class="check"><input type="checkbox" id="remember"> <span data-i18n="login.remember">Keep me signed in on this device</span></label>
+      <p class="problem" id="error" aria-live="polite"></p>
+      <button type="submit" class="btn btn-primary" id="submit" data-i18n="login.title">Sign in</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="forgot" aria-expanded="false" aria-controls="forgot-form" data-i18n="login.forgot">Forgot your password?</button>
+    </form>
+    <form class="account" id="forgot-form" novalidate hidden>
+      <p class="hint" data-i18n="login.forgot.text">If you don't know your password, please tell your admin. Enter your user name and we'll also send them a request, so they can set a new password for you.</p>
+      <label for="forgot-name" data-i18n="login.forgot.name">User name</label>
+      <input class="field" id="forgot-name" type="text" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <p class="hint" id="forgot-state" role="status"></p>
+      <button type="submit" class="btn btn-primary" id="forgot-send" data-i18n="login.forgot.send">Ask for a new password</button>
+    </form>
+  </main>
+  <script src="js/demo-data.js"></script>
+  <script src="js/demo-api.js"></script>
+  <script src="js/sounds.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/login.js"></script>
+  <script src="js/demo-ui.js"></script>
+</body>
+</html>

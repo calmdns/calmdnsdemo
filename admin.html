@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n="meta.admin.title">Admin - Calm DNS</title>
+  <script src="js/prefs.js"></script>
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/sea.css">
+  <link rel="stylesheet" href="css/panel.css">
+  <link rel="stylesheet" href="css/demo.css">
+</head>
+<body>
+
+  <!-- The sea: moving water behind the page -->
+  <div class="water" aria-hidden="true"><i class="moon"></i><div class="sea"><svg viewBox="0 0 1200 90" preserveAspectRatio="none"><path d="M0 40Q75 0 150 40T300 40T450 40T600 40T750 40T900 40T1050 40T1200 40V90H0Z"/></svg><svg viewBox="0 0 1200 90" preserveAspectRatio="none"><path d="M0 40Q75 0 150 40T300 40T450 40T600 40T750 40T900 40T1050 40T1200 40V90H0Z"/></svg><svg viewBox="0 0 1200 90" preserveAspectRatio="none"><path d="M0 40Q75 0 150 40T300 40T450 40T600 40T750 40T900 40T1050 40T1200 40V90H0Z"/></svg></div></div>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="panel.html" class="logo">
+        <svg class="logo-mark" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <path class="logo-wave" d="M5.6 10c2.1-2.1 4.3-2.1 6.4 0s4.3 2.1 6.4 0M5.6 14.6c2.1-2.1 4.3-2.1 6.4 0s4.3 2.1 6.4 0" />
+        </svg>
+        Calm<span>DNS</span>
+      </a>
+      <div class="nav-actions">
+        <div class="prefs" data-prefs></div>
+        <button type="button" class="btn btn-ghost btn-sm" id="logout" data-i18n="login.out">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Admin: all accounts at home and the system's settings pages -->
+  <main class="container panel" id="admin" hidden>
+    <a href="profiles.html" class="back-link" data-i18n="panel.switch.back">← Switch profile</a>
+    <div class="panel-head">
+      <h1 data-i18n="admin.title">Admin</h1>
+    </div>
+    <p class="panel-error" id="admin-error" role="alert" hidden></p>
+
+    <section class="card tab-panel">
+      <div class="services-head">
+        <h2><span data-i18n="admin.accounts">Accounts</span> <span class="admin-count" id="account-count"></span></h2>
+        <input class="service-search" id="account-search" type="search" data-i18n-attr="placeholder:admin.search;aria-label:admin.search" placeholder="Search accounts" aria-label="Search accounts">
+      </div>
+      <ul class="account-list" id="account-list"></ul>
+      <p class="panel-note" id="account-empty" data-i18n="admin.empty" hidden>No accounts match your search.</p>
+      <p><a href="profiles.html" class="btn btn-ghost btn-sm" data-i18n="profiles.add">Add profile</a></p>
+    </section>
+
+    <section class="card tab-panel">
+      <h2 data-i18n="admin.system">System</h2>
+      <p class="admin-links">
+        <a href="panel.html#setup" class="btn btn-ghost btn-sm" data-i18n="admin.devices">Maintenance and devices</a>
+        <a href="index.html#lists" class="btn btn-ghost btn-sm" data-i18n="lists.link">Shared blocklists</a>
+        <a href="index.html#domain" class="btn btn-ghost btn-sm" data-i18n="domain.link">Domain and encrypted DNS</a>
+      </p>
+    </section>
+  </main>
+
+  <script src="js/demo-data.js"></script>
+  <script src="js/demo-api.js"></script>
+  <script src="js/sounds.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/password.js"></script>
+  <script src="js/admin.js"></script>
+  <script src="js/demo-ui.js"></script>
+</body>
+</html>
