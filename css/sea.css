@@ -1,0 +1,234 @@
+/* ---------- The sea: shared by every page ---------- */
+/* Colors on top of style.css, and the moving water behind the page. --level is how high the water stands. */
+
+:root {
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --bg: #06121b;
+  --bg-rgb: 6 18 27;
+  --surface: rgb(9 27 36 / 0.94);
+  --surface-2: #0e2733;
+  --border: rgb(190 235 235 / 0.12);
+  --border-strong: rgb(190 235 235 / 0.22);
+  --text-muted: #a3bfc2;
+  --text-dim: #8aa8ab;
+  --radius: 26px;
+}
+
+.water {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: linear-gradient(#06121b, #0a2430 70%, #0d303b);
+}
+
+.moon {
+  position: absolute;
+  top: 9vh;
+  right: 11vw;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: #d8f3ee;
+  opacity: 0.16;
+  box-shadow: 0 0 120px 50px rgb(56 207 196 / 0.35);
+}
+
+.sea {
+  position: absolute;
+  inset: 0;
+  transform: translateY(calc(100% - var(--level, 18%)));
+  transition: transform 1.8s var(--ease);
+}
+
+.sea svg {
+  position: absolute;
+  left: 0;
+  top: -62px;
+  width: 200%;
+  height: 90px;
+  fill: #12505a;
+  animation: flow 26s linear infinite;
+}
+
+.sea svg:nth-child(2) {
+  top: -40px;
+  fill: #0f6468;
+  animation-duration: 20s;
+  animation-direction: reverse;
+}
+
+.sea svg:nth-child(3) {
+  top: -16px;
+  fill: #0b4a52;
+  animation-duration: 16s;
+}
+
+.sea::after {
+  content: "";
+  position: absolute;
+  inset: 60px 0 0;
+  background: linear-gradient(#0b4a52, #06222c 80vh);
+}
+
+@keyframes flow { to { transform: translateX(-50%); } }
+
+/* ---------- Device guides (guides.js) ---------- */
+
+#device-guide code,
+.guide-command {
+  font-family: var(--mono);
+  color: var(--logo);
+  overflow-wrap: anywhere;
+}
+
+.guide-note {
+  margin: 14px 0;
+  font-size: 16px;
+  color: var(--text-muted);
+}
+
+.guide-command {
+  margin-top: 10px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-2);
+  font-size: 15px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.guide-tips {
+  margin-top: 18px;
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: rgb(56 207 196 / 0.1);
+  font-size: 16px;
+}
+
+.guide-tips summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.guide-tips ul {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+  padding-inline-start: 20px;
+}
+
+/* ---------- Connection check (connection.js) ---------- */
+
+[data-connection] {
+  text-align: start;
+}
+
+.conn-list,
+.guide-tips .conn-list {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.conn-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  font-size: 16px;
+}
+
+.conn-state {
+  color: var(--text-muted);
+}
+
+.conn-state[data-state="ok"] {
+  color: var(--logo);
+  font-weight: 600;
+}
+
+.conn-state[data-state="fail"] {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.conn-test {
+  margin-bottom: 14px;
+}
+
+.conn-test .btn {
+  margin-top: 10px;
+}
+
+.conn-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.conn-advice {
+  padding: 12px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.conn-advice[data-state="ok"] {
+  border-color: var(--logo);
+}
+
+.conn-advice[data-state="fail"] {
+  border-color: var(--danger);
+}
+
+/* ---------- Ready-made protection (presets.js) ---------- */
+
+.presets {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0;
+  text-align: start;
+}
+
+.presets[hidden] {
+  display: none;
+}
+
+.presets-title {
+  font-weight: 600;
+}
+
+.presets-later {
+  font-size: 15px;
+  color: var(--text-muted);
+}
+
+.preset {
+  display: grid;
+  gap: 2px;
+  padding: 12px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  text-align: start;
+  cursor: pointer;
+}
+
+.preset small {
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.preset[aria-pressed="true"] {
+  border-color: var(--logo);
+  background: rgb(56 207 196 / 0.1);
+}
